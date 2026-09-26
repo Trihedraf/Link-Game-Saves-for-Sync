@@ -4,16 +4,19 @@
             "name": "Example Game 1",
             "paths": {
                 "Saves": {
-                    "origin": "data\\Example Game 1\\Saves",
-                    "link": "$env:USERPROFILE\\Documents\\My Games\\Example1"
+                    "origin": "data/Example Game 1/Saves",
+                    "linkWindows": "$env:USERPROFILE\\Documents\\My Games\\Example1",
+                    "linkLinux": "~/.local/share/games/Example1"
                 },
                 "Settings": {
                     "origin": "data\\Example Game 1\\Settings",
-                    "link": "$env:APPDATA\\Example1"
+                    "linkWindows": "$env:APPDATA\\Example1",
+                    "linkLinux": "~/.config/Example1"
                 },
                 "AppData": {
-                    "origin": "data\\Example Game 1\\AppData",
-                    "link": "$env:LOCALAPPDATA\\Example1"
+                    "origin": "data/Example Game 1/AppData",
+                    "linkWindows": "$env:LOCALAPPDATA\\Example1",
+                    "linkLinux": "~/.cache/Example1"
                 }
             }
         },
@@ -22,8 +25,18 @@
             "paths": {
                 "Config": {
                     "origin": "data\\Example Game 2\\config.xml",
-                    "link": "$env:APPDATA\\Example2\\config.xml",
+                    "linkWindows": "$env:APPDATA\\Example2\\config.xml",
+                    "linkLinux": "~/.config/Example2/config.xml",
                     "type": "file"
+                }
+            }
+        },
+        {
+            "name": "Example Game 3 (Windows only)",
+            "paths": {
+                "Saves": {
+                    "origin": "data/Example Game 3/Saves",
+                    "linkWindows": "$env:GOGGAMESWIN\\Example3\\saves"
                 }
             }
         }

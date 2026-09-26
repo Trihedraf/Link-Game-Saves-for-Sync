@@ -24,6 +24,22 @@ if (-not [System.IO.Path]::IsPathRooted($DatabasePath)) {
 }
 $DatabasePath = [System.IO.Path]::GetFullPath($DatabasePath)
 
+$EnvFile = Join-Path $ScriptDir ".env"
+if (Test-Path $EnvFile) {
+    foreach ($line in Get-Content $EnvFile) {
+        $line = $line.Trim()
+        if ($line -eq "" -or $line.StartsWith("#")) { continue }
+        $idx = $line.IndexOf("=")
+        if ($idx -le 0) { continue }
+        $key = $line.Substring(0, $idx).Trim()
+        $val = $line.Substring($idx + 1).Trim()
+        if ($val.Length -ge 2 -and $val.StartsWith('"') -and $val.EndsWith('"')) {
+            $val = $val.Substring(1, $val.Length - 2)
+        }
+        if ($val -ne "") { Set-Item -Path "env:$key" -Value $val }
+    }
+}
+
 if (-not (Test-Path $DatabasePath)) {
     Write-Error "Database not found at $DatabasePath"
     exit 1
@@ -35,6 +51,7 @@ function Resolve-AbsolutePath {
     param([string]$Path)
     $expanded = [System.Environment]::ExpandEnvironmentVariables($Path)
     $expanded = [regex]::Replace($expanded, '\$env:(\w+)', { param($m) [Environment]::GetEnvironmentVariable($m.Groups[1].Value) })
+    $expanded = $expanded.Replace('/', '\')
     if (-not [System.IO.Path]::IsPathRooted($expanded)) {
         $expanded = Join-Path $ScriptDir $expanded
     }
@@ -110,7 +127,11 @@ foreach ($game in $games) {
 
     if ($game.paths) {
         foreach ($entry in $game.paths.PSObject.Properties) {
-            New-Symlink -LinkPath $entry.Value.link -TargetPath $entry.Value.origin -Label $entry.Name -Type $entry.Value.type
+            if ($entry.Value.linkWindows) {
+                New-Symlink -LinkPath $entry.Value.linkWindows -TargetPath $entry.Value.origin -Label $entry.Name -Type $entry.Value.type
+            } else {
+                Write-Host " - $($entry.Name) = NO WINDOWS LINK" -ForegroundColor Yellow
+            }
         }
     }
 }
